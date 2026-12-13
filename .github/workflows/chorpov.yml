@@ -1,0 +1,36 @@
+name: ChorPOV x64
+on:
+  push:
+    branches: [build/chorpov-01]
+permissions:
+  contents: read
+jobs:
+  release:
+    runs-on: windows-2022
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Check SDK
+        shell: pwsh
+        run: |
+          $sdk = "tools/am-cloud/vendor/sdk195.zip"
+          if ((Get-FileHash $sdk).Hash -ne '0e917a67d9ac386ea3ad512ce97518f764cddc032957682717c862e64c112977') {throw 'SDK checksum'}
+          Expand-Archive $sdk -DestinationPath "$env:RUNNER_TEMP\am"
+      - name: Build and inspect
+        shell: cmd
+        working-directory: tools/am-cloud/plugins/ChorPOV
+        run: |
+          call "%ProgramFiles%\Microsoft Visual Studio\2022\Enterprise\VC\Auxiliary\Build\vcvars64.bat"
+          call build.cmd "%RUNNER_TEMP%\am\SDK\V19_5" || exit /b 1
+          dumpbin /exports Release\ChorPOV_64.hxt
+          dumpbin /dependents Release\ChorPOV_64.hxt
+          certutil -hashfile Release\ChorPOV_64.hxt SHA256
+          cl /EHsc /std:c++20 test.cpp || exit /b 1
+          test.exe || exit /b 1
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: ChorPOV-Windows-x64
+          path: tools/am-cloud/plugins/ChorPOV/Release/ChorPOV_64.hxt
+          if-no-files-found: error

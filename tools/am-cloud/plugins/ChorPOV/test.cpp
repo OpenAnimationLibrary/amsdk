@@ -1,0 +1,41 @@
+#include "Scene.h"
+#include <sstream>
+#include <cassert>
+#include <iostream>
+struct Face {
+    int m_vertexid[4]={0,1,2,3},m_normalid[4]={0,0,0,0},m_attrid=0;
+    bool IsQuad(){return m_vertexid[3]!=0;}
+};
+struct Material {
+    struct {float m_red=1,m_green=0,m_blue=0;} m_diffusecolor;
+    double m_transparency=0,m_specularintensity=.25;
+};
+struct Model {
+    Face face;
+    Face* m_polyarray[1]={&face};
+    pov::V m_vertexlist[4]={{-1,-1,0},{1,-1,0},{1,1,0},{-1,1,0}},m_normallist[1]={{0,0,-1}};
+    struct {int GetSize(){return 1;} Material operator[](int){return {};}} m_attrlist;
+    int GetNumVerts(){return 4;}
+    int GetNumNormals(){return 1;}
+    int GetNumFaces(){return 1;}
+};
+int main(){
+    Model m;
+    std::ostringstream out;
+    pov::camera(out,{0,0,-5},{1,0,0},{0,1,0},{0,0,1},35,{.1,.1,.1});
+    out<<"light_source { <0,2,-4> color rgb 1 }\n";
+    pov::mesh(out,m);
+    assert(out.str().find("face_indices { 2,\n<0,1,2>, 1,\n<0,2,3>, 1")!=std::string::npos);
+    assert(out.str().find("normal_indices { 2")!=std::string::npos);
+    std::cout<<out.str();
+    m.face.m_vertexid[3]=0;
+    m.face.m_normalid[0]=-1;
+    m.face.m_attrid=-1;
+    out.str("");
+    pov::mesh(out,m);
+    assert(out.str().find("face_indices { 1,\n<0,1,2>, 0")!=std::string::npos);
+    assert(out.str().find("normal_indices")==std::string::npos);
+    m.face.m_vertexid[0]=5;
+    try{pov::mesh(out,m);return 1;}catch(const std::runtime_error&){}
+    try{pov::checked(NAN);return 2;}catch(const std::runtime_error&){}
+}
