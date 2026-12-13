@@ -34,3 +34,35 @@ jobs:
           name: ChorPOV-Windows-x64
           path: tools/am-cloud/plugins/ChorPOV/Release/ChorPOV_64.hxt
           if-no-files-found: error
+  sequence:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Render and inspect synthetic animation
+        working-directory: tools/am-cloud/plugins/ChorPOV
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends povray python3-pil
+          g++ -std=c++20 -Wall -Werror test.cpp -o test
+          ./test sequence > single.pov
+          povray frame.ini
+          /usr/bin/python3 - <<'PY'
+          from PIL import Image
+          from pathlib import Path
+          files = sorted(Path('.').glob('frame*.png'))
+          assert len(files) == 3, files
+          centers = []
+          for path in files:
+              im = Image.open(path)
+              assert im.size == (160,90)
+              alpha = im.getchannel('A')
+              assert alpha.getpixel((0,0)) == 0
+              assert alpha.getpixel((80,45)) == 255
+              x0,y0,x1,y1 = alpha.getbbox()
+              centers.append((x0+x1)/2)
+          assert centers[0] < centers[1] < centers[2], centers
+          print("Verified PNG dimensions, alpha and motion",centers)
+          PY

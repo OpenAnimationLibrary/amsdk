@@ -1,5 +1,6 @@
 #include "Scene.h"
 #include "Plan.h"
+#include <fstream>
 #include <sstream>
 #include <cassert>
 #include <iostream>
@@ -20,7 +21,7 @@ struct Model {
     int GetNumNormals(){return 1;}
     int GetNumFaces(){return 1;}
 };
-int main(){
+int main(int argc,char**){
     using batch::frames;
     assert(frames("0, 5, 12-18, 5",18,2)==std::vector<int>({0,5,12,14,16,18}));
     assert(frames("0-0",0,1)==std::vector<int>({0}));
@@ -38,6 +39,18 @@ int main(){
     assert(multi.str().find("Output_Alpha=On\nInitial_Frame=1\nFinal_Frame=12")!=std::string::npos);
     assert(batch::scene(1,1)=="frame.pov" && batch::scene(12,12)=="shot12.inc");
     Model m;
+    if(argc>1){
+        s.width=160; s.height=90; s.display=false;
+        std::ofstream job("frame.ini"),driver("frame.pov");
+        batch::ini(job,s,3);
+        batch::driver(driver);
+        for(int i=1;i<=3;++i){
+            std::ofstream shot(batch::scene(i,3));
+            pov::camera(shot,{double(2-i)*.5,0,-5},{1,0,0},{0,1,0},{0,0,1},35,{.1,.1,.1},true,false);
+            shot<<"light_source { <0,2,-4> color rgb 1 }\n";
+            pov::mesh(shot,m);
+        }
+    }
     std::ostringstream out;
     pov::camera(out,{0,0,-5},{1,0,0},{0,1,0},{0,0,1},35,{.1,.1,.1});
     out<<"light_source { <0,2,-4> color rgb 1 }\n";
