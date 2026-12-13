@@ -21,6 +21,8 @@ inline V unit(V v) {
     return {v.x/n,v.y/n,v.z/n};
 }
 inline void camera(std::ostream& out,V eye,V right,V up,V forward,double focal,V bg,bool alpha=false,bool header=true) {
+    // A:M screen right is camera-local -X. Preserve the up and view axes.
+    right={-right.x,-right.y,-right.z};
     out.imbue(std::locale::classic());
     double d=checked(focal)/35;
     if(d<=0) throw std::runtime_error("Invalid focal length.");

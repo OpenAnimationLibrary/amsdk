@@ -1,6 +1,7 @@
 #include "StdAfx.h"
 #include "Scene.h"
 #include "Plan.h"
+#include "Renderer.h"
 #include "ids.h"
 #include <filesystem>
 #include <fstream>
@@ -104,7 +105,7 @@ extern "C" __declspec(dllexport) BOOL HxtOnCommand(HTreeObject* obj,std::uint32_
         if(!std::isfinite(fps) || fps<=0) throw std::runtime_error("Invalid project frame rate.");
         auto now=chor->GetTime();
         Job job{chor,now,fps,now.GetFrameInt(fps),std::max(0,chor->GetTotalTime()->GetValue().GetFrameInt(fps)),
-                index!=0,saved,engine};
+                index!=0,saved,index?fs::path{}:renderer::read()};
         return run(job,owner);
     }catch(CException* e){if(e)e->Delete();}
     catch(const std::exception& e){MessageBoxA(owner,e.what(),"ChorPOV",MB_ICONERROR);return FALSE;}

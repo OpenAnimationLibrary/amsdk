@@ -29,6 +29,9 @@ jobs:
           certutil -hashfile Release\ChorPOV_64.hxt SHA256
           cl /EHsc /std:c++20 test.cpp || exit /b 1
           test.exe || exit /b 1
+          cl /EHsc /std:c++20 RendererTest.cpp advapi32.lib || exit /b 1
+          RendererTest.exe write || exit /b 1
+          RendererTest.exe read || exit /b 1
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
           name: ChorPOV-Windows-x64
@@ -63,6 +66,11 @@ jobs:
               assert alpha.getpixel((80,45)) == 255
               x0,y0,x1,y1 = alpha.getbbox()
               centers.append((x0+x1)/2)
-          assert centers[0] < centers[1] < centers[2], centers
+          assert centers[0] > centers[1] > centers[2], centers
+          marker = Image.open(files[1]).convert('RGBA')
+          assert marker.getpixel((32,10))[1] > 200
+          assert marker.getpixel((128,10))[3] == 0
+          assert marker.getpixel((32,80))[3] == 0
+          print("Verified upper-left marker")
           print("Verified PNG dimensions, alpha and motion",centers)
           PY

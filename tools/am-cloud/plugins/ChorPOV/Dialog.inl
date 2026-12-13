@@ -13,7 +13,15 @@ struct Job {
     std::exception_ptr failure;
 };
 batch::Settings saved;
-fs::path engine;
+void pickEngine(HWND h,Job& j){
+    auto exe=choose(h,true);
+    if(exe.empty()) return;
+    if(!renderer::valid(exe)) throw std::runtime_error("Choose the installed POV-Ray pvengine executable.");
+    j.exe=exe;
+    SetDlgItemTextW(h,ENGINE,exe.c_str());
+    if(!renderer::save(exe))
+        MessageBoxW(h,L"This renderer can be used now, but Windows could not save it for future sessions.",L"ChorPOV",MB_ICONWARNING);
+}
 constexpr int sizes[][2]={{0,0},{640,360},{1280,720},{1920,1080},{3840,2160},{720,480},{1024,1024}};
 void enableScope(HWND h){
     auto mode=SendDlgItemMessageW(h,SCOPE,CB_GETCURSEL,0,0);
@@ -75,10 +83,9 @@ void acceptSettings(HWND h,Job& j){
     if(!j.mode) j.frames={j.current};
     else j.frames=batch::frames(j.mode==1?"0-"+std::to_string(j.last):read(LISTBOX_FRAMES),
                                 j.last,batch::number(read(STEPBOX),1,1000000));
-    if(!j.exportOnly && (j.exe.empty() || !fs::is_regular_file(j.exe))){
-        j.exe=choose(h,true);
-        if(j.exe.empty()) return;
-        SetDlgItemTextW(h,ENGINE,j.exe.c_str());
+    if(!j.exportOnly && !renderer::valid(j.exe)){
+        pickEngine(h,j);
+        if(!renderer::valid(j.exe)) return;
     }
     if(j.frames.size()>1){
         auto info=L"Prepare "+std::to_wstring(j.frames.size())+L" scenes, one per selected frame?\n\n"
@@ -89,7 +96,6 @@ void acceptSettings(HWND h,Job& j){
     if(j.dir.empty()) return;
     if(!fs::create_directory(j.dir)) throw std::runtime_error("Enter a new folder name.");
     saved=s;
-    if(!j.exportOnly) engine=j.exe;
     EndDialog(h,IDOK);
 }
 INT_PTR CALLBACK options(HWND h,UINT msg,WPARAM w,LPARAM l){
@@ -106,8 +112,7 @@ INT_PTR CALLBACK options(HWND h,UINT msg,WPARAM w,LPARAM l){
         if(id==IDCANCEL) EndDialog(h,IDCANCEL);
         else if(id==IDOK) acceptSettings(h,j);
         else if(id==PICKEXE){
-            auto exe=choose(h,true);
-            if(!exe.empty()){j.exe=exe;SetDlgItemTextW(h,ENGINE,exe.c_str());}
+            pickEngine(h,j);
         }else if(id==SCOPE && HIWORD(w)==CBN_SELCHANGE) enableScope(h);
         else if(id==PRESETS && HIWORD(w)==CBN_SELCHANGE){
             int k=int(SendDlgItemMessageW(h,id,CB_GETCURSEL,0,0));

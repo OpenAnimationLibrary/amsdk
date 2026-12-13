@@ -2,7 +2,7 @@
 #include "ids.h"
 SETTINGS DIALOGEX 0,0,314,274
 STYLE DS_SETFONT | DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU | DS_CENTER
-CAPTION "ChorPOV 0.2   |   Render settings"
+CAPTION "ChorPOV 0.3   |   Render settings"
 FONT 9,"Segoe UI"
 BEGIN
     GROUPBOX "Frames",-1,8,5,298,87

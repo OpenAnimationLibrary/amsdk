@@ -49,6 +49,8 @@ int main(int argc,char**){
             pov::camera(shot,{double(2-i)*.5,0,-5},{1,0,0},{0,1,0},{0,0,1},35,{.1,.1,.1},true,false);
             shot<<"light_source { <0,2,-4> color rgb 1 }\n";
             pov::mesh(shot,m);
+            // Positive camera-local X and Y should be upper left.
+            shot<<"sphere { <1.5,1.1,0>, 0.14 pigment { rgb <0,1,0> } finish { emission 1 diffuse 0 } }\n";
         }
     }
     std::ostringstream out;

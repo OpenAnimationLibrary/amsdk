@@ -1,6 +1,8 @@
-# ChorPOV 0.2 • A:M 19.5 x64
+# ChorPOV 0.3 • A:M 19.5 x64
 
-Close A:M and replace ChorPOV_64.hxt in the HXT folder. Keep any backup outside that folder. Restart and right-click a Choreography. Choose Wizards → Render with POV-Ray or Export → POV-Ray Scene. Export works without POV-Ray. Render uses the installed Windows pvengine64.exe. The selected executable and image settings are reused while the plugin stays loaded.
+Close A:M and replace ChorPOV_64.hxt in the HXT folder. Keep any backup outside that folder. Restart and right-click a Choreography. Choose Wizards → Render with POV-Ray or Export → POV-Ray Scene. Export works without POV-Ray. Render uses the installed Windows pvengine64.exe. Browse once to set the default renderer for your Windows account. Selection saves immediately, even if you cancel the render. Browse again to replace it. If the file moves, select it again. Image settings remain session-only.
+
+Version 0.3 corrects horizontal camera orientation for new stills and sequences. Re-export older scenes to apply this change.
 
 - Current frame preserves the exact playhead time.
 - All frames covers zero through the choreography's total time, inclusive, using project FPS. Step 1 includes every frame.
