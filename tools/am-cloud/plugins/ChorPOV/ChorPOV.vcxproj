@@ -43,7 +43,7 @@
     <ClCompile><RuntimeLibrary>MultiThreadedDebugDLL</RuntimeLibrary><PreprocessorDefinitions>_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions><Optimization>Disabled</Optimization></ClCompile>
     <Link><AdditionalDependencies>FileIO_64d.lib;Matrix_64d.lib;Plugin_64d.lib;SDK_64d.lib;comdlg32.lib;comctl32.lib;advapi32.lib;%(AdditionalDependencies)</AdditionalDependencies></Link>
   </ItemDefinitionGroup>
-  <ItemGroup><ClCompile Include="ChorPOV.cpp" /></ItemGroup>
+  <ItemGroup><ClCompile Include="ChorPOV.cpp" /><ResourceCompile Include="ChorPOV.rc" /></ItemGroup>
   <ItemGroup><ClInclude Include="StdAfx.h" /><ClInclude Include="Scene.h" /></ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <Target Name="ValidateAMBuild" BeforeTargets="PrepareForBuild">

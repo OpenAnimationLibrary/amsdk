@@ -1,0 +1,17 @@
+#define SETTINGS 501
+#define PROGRESS 502
+#define SCOPE 601
+#define LISTBOX_FRAMES 602
+#define STEPBOX 603
+#define WBOX 604
+#define HBOX 605
+#define QUALITYBOX 606
+#define DETAILBOX 607
+#define AAFLAG 608
+#define SHOWFLAG 609
+#define ALPHAFLAG 610
+#define SUMMARY 611
+#define PRESETS 612
+#define ENGINE 613
+#define PICKEXE 614
+#define STATUSBOX 615

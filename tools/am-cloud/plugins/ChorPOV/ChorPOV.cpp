@@ -1,5 +1,7 @@
 #include "StdAfx.h"
 #include "Scene.h"
+#include "Plan.h"
+#include "ids.h"
 #include <filesystem>
 #include <fstream>
 #include <memory>
@@ -29,7 +31,8 @@ fs::path choose(HWND owner,bool renderer){
     if(CommDlgExtendedError()) throw std::runtime_error("Cannot open file selector.");
     return {};
 }
-void writeFrame(HChor* chor,std::ostream& out){
+#include "Dialog.inl"
+void writeFrame(HChor* chor,std::ostream& out,const batch::Settings& settings,bool header){
     auto t=chor->GetTime();
     chor->CreateFrame(t);
     auto cam=chor->GetChildCamera();
@@ -39,7 +42,7 @@ void writeFrame(HChor* chor,std::ostream& out){
     auto eye=pov::vec(mat.GetTranslate());
     pov::camera(out,eye,pov::vec(mat.GetXAxis()),pov::vec(mat.GetYAxis()),
                 pov::vec(mat.GetZAxis()),cam->GetFocalLength()->GetValue(t),
-                pov::vec(cam->GetBackGroundColor()->GetValue(t)));
+                pov::vec(cam->GetBackGroundColor()->GetValue(t)),settings.alpha,header);
     int lights=0;
     for(auto node=chor->GetHeadLightList();node;node=node->GetNextLightListNode()){
         auto lamp=node->GetLight();
@@ -50,7 +53,8 @@ void writeFrame(HChor* chor,std::ostream& out){
         ++lights;
     }
     if(!lights) out<<"light_source { "<<eye<<" color rgb 1 }\n";
-    IEPolyModelParms params(ST_16);
+    constexpr SubType levels[]={ST_1,ST_4,ST_16,ST_64,ST_256};
+    IEPolyModelParms params(levels[settings.detail]);
     params.m_ignorevisibility=false;
     params.m_isbuildattrarray=true;
     params.m_isdisplaypercentbar=false;
@@ -68,6 +72,7 @@ void launch(const fs::path& exe,const fs::path& dir){
     CloseHandle(pi.hThread);
     CloseHandle(pi.hProcess);
 }
+#include "Sequence.inl"
 }
 extern "C" __declspec(dllexport) BOOL HxtLoadCommandEntry(std::uint32_t index,ObjectType& type){
     if(index>1) return FALSE;
@@ -92,27 +97,15 @@ extern "C" __declspec(dllexport) BOOL HxtOnCommand(HTreeObject* obj,std::uint32_
     Guard guard;
     HWND owner=GetMainApplicationWnd();
     try{
-        fs::path exe;
-        if(!index){
-            exe=choose(owner,true);
-            if(exe.empty()) return TRUE;
-        }
-        auto dir=choose(owner,false);
-        if(dir.empty()) return TRUE;
-        if(!fs::create_directory(dir)) throw std::runtime_error("Choose a new folder name. Existing files were left intact.");
-        std::ofstream out;
-        out.exceptions(std::ios::badbit|std::ios::failbit);
-        out.open(dir/L"frame.part");
-        writeFrame(static_cast<HChor*>(obj),out);
-        out.close();
-        fs::rename(dir/L"frame.part",dir/L"frame.pov");
-        out.open(dir/L"frame.ini");
-        out<<"Input_File_Name=frame.pov\nOutput_File_Name=frame.png\nOutput_File_Type=N\n"
-              "Output_To_File=On\nWidth=1280\nHeight=720\nAntialias=On\nDisplay=On\n";
-        out.close();
-        if(!index) launch(exe,dir);
-        else MessageBoxW(owner,dir.c_str(),L"POV-Ray scene exported",MB_OK);
-        return TRUE;
+        auto chor=static_cast<HChor*>(obj);
+        auto project=GetHProject();
+        if(!project || !chor->GetTotalTime()) throw std::runtime_error("Open a choreography first.");
+        double fps=project->GetFPS();
+        if(!std::isfinite(fps) || fps<=0) throw std::runtime_error("Invalid project frame rate.");
+        auto now=chor->GetTime();
+        Job job{chor,now,fps,now.GetFrameInt(fps),std::max(0,chor->GetTotalTime()->GetValue().GetFrameInt(fps)),
+                index!=0,saved,engine};
+        return run(job,owner);
     }catch(CException* e){if(e)e->Delete();}
     catch(const std::exception& e){MessageBoxA(owner,e.what(),"ChorPOV",MB_ICONERROR);return FALSE;}
     catch(...){}

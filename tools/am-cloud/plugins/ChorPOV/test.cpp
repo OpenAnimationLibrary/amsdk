@@ -1,4 +1,5 @@
 #include "Scene.h"
+#include "Plan.h"
 #include <sstream>
 #include <cassert>
 #include <iostream>
@@ -20,6 +21,22 @@ struct Model {
     int GetNumFaces(){return 1;}
 };
 int main(){
+    using batch::frames;
+    assert(frames("0, 5, 12-18, 5",18,2)==std::vector<int>({0,5,12,14,16,18}));
+    assert(frames("0-0",0,1)==std::vector<int>({0}));
+    assert(frames("9, 1-4, 2",9,1)==std::vector<int>({1,2,3,4,9}));
+    for(auto bad:{"","1-","-1","3-1","1,","1,,3","10","2a","999999999999"}){
+        try{frames(bad,9,1);return 3;}catch(const std::runtime_error&){}
+    }
+    try{frames("0-2",2,0);return 4;}catch(const std::runtime_error&){}
+    std::ostringstream single,multi;
+    batch::Settings s;
+    batch::ini(single,s,1);
+    assert(single.str().find("Initial_Frame")==std::string::npos);
+    s.alpha=true;
+    batch::ini(multi,s,12);
+    assert(multi.str().find("Output_Alpha=On\nInitial_Frame=1\nFinal_Frame=12")!=std::string::npos);
+    assert(batch::scene(1,1)=="frame.pov" && batch::scene(12,12)=="shot12.inc");
     Model m;
     std::ostringstream out;
     pov::camera(out,{0,0,-5},{1,0,0},{0,1,0},{0,0,1},35,{.1,.1,.1});

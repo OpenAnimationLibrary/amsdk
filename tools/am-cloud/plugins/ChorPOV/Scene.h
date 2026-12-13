@@ -20,12 +20,12 @@ inline V unit(V v) {
     if (!(n>1e-10)) throw std::runtime_error("Invalid camera axis.");
     return {v.x/n,v.y/n,v.z/n};
 }
-inline void camera(std::ostream& out,V eye,V right,V up,V forward,double focal,V bg) {
+inline void camera(std::ostream& out,V eye,V right,V up,V forward,double focal,V bg,bool alpha=false,bool header=true) {
     out.imbue(std::locale::classic());
     double d=checked(focal)/35;
     if(d<=0) throw std::runtime_error("Invalid focal length.");
-    out << std::setprecision(9) << "#version 3.7;\nglobal_settings { assumed_gamma 1.0 }\n"
-        << "background { color rgb " << bg << " }\ncamera { perspective location " << eye
+    out << std::setprecision(9) << (header?"#version 3.7;\n":"") << "global_settings { assumed_gamma 1.0 }\n"
+        << "background { color rgb " << bg << (alpha?" transmit 1":"") << " }\ncamera { perspective location " << eye
         << " direction " << unit(forward) << "*" << d
         << " right " << unit(right) << " up " << unit(up) << "*(image_height/image_width) }\n";
 }
