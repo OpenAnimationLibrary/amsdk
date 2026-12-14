@@ -62,12 +62,15 @@ jobs:
           for n in {0..7}; do
             povray +Imat$n.pov +Omat$n.png +W160 +H90 +FN -D -A
           done
+          printf 'Input_File_Name=mat5.pov\nOutput_File_Name=unlit.png\nDeclare=ChorUnlit=1\nWidth=160\nHeight=90\nDisplay=Off\n' > unlit.ini
+          povray unlit.ini
           for n in {0..6}; do
             povray +Ilight$n.pov +Olight$n.png +W160 +H90 +FN -D -A
           done
           /usr/bin/python3 - <<'PY'
           from PIL import Image
           from pathlib import Path
+          assert Image.open('unlit.png').convert('RGB').getpixel((80,45))[0]>250
           mats=[Image.open(f'mat{i}.png').convert('RGB') for i in range(8)]
           mid=[im.getpixel((80,45)) for im in mats]
           print('Material samples',mid,flush=True)

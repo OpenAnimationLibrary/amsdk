@@ -1,4 +1,4 @@
-# ChorPOV 0.4 • A:M 19.5 x64
+# ChorPOV 0.5.1 • A:M 19.5 x64
 
 Close A:M and replace ChorPOV_64.hxt in the HXT folder. Keep any backup outside that folder. Restart and right-click a Choreography. Choose Wizards → Render with POV-Ray or Export → POV-Ray Scene. Export works without POV-Ray. Render uses the installed Windows pvengine64.exe. Browse once to set the default renderer for your Windows account. Selection saves immediately, even if you cancel the render. Browse again to replace it. If the file moves, select it again. Image settings remain session-only.
 
@@ -17,6 +17,18 @@ The first active perspective camera is used. Lighting defaults to A:M scene ligh
 
 Choose Legacy point lights for the previous behavior including automatic fill when no lights are active. Camera light only ignores scene lamps. Intensity scales direct light from 0 to 1000%. Set ambient overrides the ambient finish from 0 to 100%. Scene shadows honors Cast Shadows in scene mode. Use Force shadows on/off to override. Select quality 9 for lighting comparisons.
 
-The SDK property mapping and aim need verification in A:M. No distance attenuation matching, shadow map softness, per-object light linking or volumetrics. Disabling both diffuse and specular removes the light. Enabling only one approximates both. Basic diffuse color, specularity and transparency are included. Decals, procedural shaders and particles are unsupported. A frame with no active camera or no visible polygons stops export. Preview build, verify timing and materials on a saved test scene.
+The SDK property mapping and aim need verification in A:M. No distance attenuation matching, shadow map softness, per-object light linking or volumetrics. Disabling both diffuse and specular removes the light. Enabling only one approximates both. Particle systems and native procedural shader graphs are unsupported. A frame with no active camera or no visible polygons stops export. Preview build, verify timing and materials on a saved test scene.
+
+## Diagnostic files
+
+Each job now includes materials_N.txt for each A:M frame N, with the exported surface values, polygon coverage, map channels and texture assignments. Run unlit.ini in POV-Ray from the output directory to render colors with the same camera, UVs and transmission, without scene lights, highlights or reflections. A sequence uses the same frames as the regular job. The report is a snapshot of the SDK mesh export, not a listing of the full project material tree.
+
+## Materials
+
+Use the menu at the lower left. Bake color requests A:M model maps at up to 1024 (default), 2048 or 4096 pixels. Gradient colors depend on what the host bakes into the BMP. The first usable top-level color map per polygon supplies UV-mapped color. Missing maps fall back to surface values. Keep the maps folders with the scene. Each animated frame is baked separately.
+
+Surface only skips baking. Both modes approximate specular intensity, highlight width, roughness, transparency, reflectivity, translucency and material ambiance. Highlight color is approximated by its peak strength. Transparency is straight transmission without glass refraction. Separate procedural maps for finish channels are not translated. Materials: legacy restores v0.4 shading.
+
+Test one frame at quality 9 with a red-to-blue gradient, a glossy surface and a partially transparent patch in front of a checkerboard. Inspect the exported frame.pov or shotN.inc comment for mapped polygon counts. Check the BMP in maps_1 if a gradient is missing. Compare Surface only to isolate the effect of the color bake. Transparent PNG controls the background separately.
 
 Build with VS 2022 v143 x64 MFC and build.cmd "F:\SDK\V19_5" from a Developer Command Prompt. Compile test.cpp separately with C++20 for portable tests.

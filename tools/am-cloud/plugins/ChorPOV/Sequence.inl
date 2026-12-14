@@ -16,6 +16,10 @@ void finishJob(Job& j){
         for(int i=0;i<count;++i)
             o<<i+1<<','<<j.frames[i]<<','<<batch::scene(i+1,count)<<'\n';
     });
+    publish(j.dir/L"unlit.ini",[&](std::ostream& o){
+        batch::ini(o,j.settings,count,"unlit");
+        o<<"Declare=ChorUnlit=1\n";
+    });
     publish(j.dir/L"frame.ini",[&](std::ostream& o){batch::ini(o,j.settings,count,j.dir.filename().string());});
 }
 INT_PTR CALLBACK progress(HWND h,UINT msg,WPARAM w,LPARAM l){
@@ -43,7 +47,7 @@ INT_PTR CALLBACK progress(HWND h,UINT msg,WPARAM w,LPARAM l){
         UpdateWindow(GetDlgItem(h,STATUSBOX));
         if(j.mode) j.chor->SetTime(Time(double(frame),j.fps));
         publish(j.dir/batch::scene(j.done+1,count),[&](std::ostream& o){
-            writeFrame(j.chor,o,j.settings,count==1,j.dir/("maps_"+std::to_string(j.done+1)));
+            writeFrame(j.chor,o,j.settings,count==1,j.dir/("maps_"+std::to_string(j.done+1)),frame);
         });
         ++j.done;
         j.working=false;

@@ -52,7 +52,7 @@ template<class A> void surface(std::ostream& out,const A& a,double ambient,bool 
     }else{
         out<<"pigment { color rgb "<<V{c.m_red,c.m_green,c.m_blue}<<" transmit "<<tr;
     }
-    out<<" } finish { ambient "<<checked(ambient);
+    out<<" } finish {\n#ifdef (ChorUnlit)\nambient 0 emission 1 diffuse 0 specular 0\n#else\nambient "<<checked(ambient);
     if(legacy) out<<" diffuse 0.8 specular "<<sat(a.m_specularintensity);
     else{
         auto& sc=a.m_specularcolor;
@@ -67,7 +67,7 @@ template<class A> void surface(std::ostream& out,const A& a,double ambient,bool 
         if(reflection>0) out<<" reflection { "<<reflection<<" }";
         if(a.m_ambiance>0) out<<" emission "<<V{glow.m_red,glow.m_green,glow.m_blue}<<"*"<<sat(a.m_ambiance);
     }
-    out<<" } }";
+    out<<"\n#end\n } }";
 }
 template<class M> void mesh(std::ostream& out,M& m,double ambient=.1,bool legacy=false,const Maps& maps={}) {
     int nv=m.GetNumVerts(), nn=m.GetNumNormals(), nf=m.GetNumFaces(), na=m.m_attrlist.GetSize();
@@ -97,7 +97,7 @@ template<class M> void mesh(std::ostream& out,M& m,double ambient=.1,bool legacy
         for(auto& face:maps.faces) for(auto uv:face.corners)
             out<<",\n<"<<checked(uv.u)<<','<<checked(uv.v)<<'>';
     }
-    out<<" }\ntexture_list { "<<na+1+maps.slots.size()<<",\ntexture { pigment { color rgb <0.65,0.65,0.65> } finish { ambient "<<checked(ambient)<<" } }";
+    out<<" }\ntexture_list { "<<na+1+maps.slots.size()<<",\ntexture { pigment { color rgb <0.65,0.65,0.65> } finish {\n#ifdef (ChorUnlit)\nambient 0 emission 1 diffuse 0\n#else\nambient "<<checked(ambient)<<"\n#end\n } }";
     for(int i=0;i<na;++i){
         out<<",\n";
         surface(out,m.m_attrlist[i],ambient,legacy);
@@ -105,7 +105,7 @@ template<class M> void mesh(std::ostream& out,M& m,double ambient=.1,bool legacy
     for(auto& slot:maps.slots){
         out<<",\n";
         if(slot.attr>=0 && slot.attr<na) surface(out,m.m_attrlist[slot.attr],ambient,false,slot.file);
-        else out<<"texture { uv_mapping pigment { image_map { bmp \""<<slot.file<<"\" interpolate 2 } } finish { ambient "<<ambient<<" diffuse .8 } }";
+        else out<<"texture { uv_mapping pigment { image_map { bmp \""<<slot.file<<"\" interpolate 2 } } finish {\n#ifdef (ChorUnlit)\nambient 0 emission 1 diffuse 0\n#else\nambient "<<ambient<<" diffuse .8\n#end\n } }";
     }
     for(int pass=0;pass<3;++pass){
         if((pass==1 && !smooth)||(pass==2 && !mapped)) continue;

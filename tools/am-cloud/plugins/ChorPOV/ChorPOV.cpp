@@ -8,6 +8,7 @@
 #include <fstream>
 #include <memory>
 #include <map>
+#include <tuple>
 #include "IEModel.h"
 #include "Matrix34.h"
 #include "SDK/HChor.h"
@@ -36,7 +37,8 @@ fs::path chooseEngine(HWND owner){
 #include "Dialog.inl"
 #include "Lights.inl"
 #include "ModelMaps.inl"
-void writeFrame(HChor* chor,std::ostream& out,const batch::Settings& settings,bool header,const fs::path& folder){
+#include "Report.inl"
+void writeFrame(HChor* chor,std::ostream& out,const batch::Settings& settings,bool header,const fs::path& folder,int frame){
     auto t=chor->GetTime();
     chor->CreateFrame(t);
     auto cam=chor->GetChildCamera();
@@ -71,6 +73,8 @@ void writeFrame(HChor* chor,std::ostream& out,const batch::Settings& settings,bo
     if(!model) throw std::runtime_error("A:M failed to tessellate this frame.");
     auto maps=mapPath.empty()?pov::Maps{}:collectMaps(*model,folder,out);
     pov::mesh(out,*model,ambient,settings.materials==0,maps);
+    try {reportFrame(*model,maps,folder,settings,frame,ambient);}
+    catch(const std::exception&){out<<"// Material report incomplete.\n";}
 }
 void launch(const fs::path& exe,const fs::path& dir){
     std::wstring line=L"\""+exe.wstring()+L"\" /RENDER \""+(dir/L"frame.ini").wstring()+L"\"";
