@@ -45,8 +45,8 @@ inline std::vector<int> frames(std::string_view spec,int last,int step){
 inline std::string scene(int i,int count){
     return count==1?"frame.pov":"shot"+std::to_string(i)+".inc";
 }
-inline void ini(std::ostream& o,const Settings& s,int count){
-    o<<"Input_File_Name=frame.pov\nOutput_File_Name=frame.png\nOutput_File_Type=N\nOutput_To_File=On\n"
+inline void ini(std::ostream& o,const Settings& s,int count,const std::string& name="frame"){
+    o<<"Input_File_Name=frame.pov\nOutput_File_Name="<<name<<(count>1?"_":"")<<".png\nOutput_File_Type=N\nOutput_To_File=On\n"
      <<"Width="<<s.width<<"\nHeight="<<s.height<<"\nQuality="<<s.quality
      <<"\nAntialias="<<(s.aa?"On":"Off")<<"\nDisplay="<<(s.display?"On":"Off")
      <<"\nOutput_Alpha="<<(s.alpha?"On":"Off")<<"\n";

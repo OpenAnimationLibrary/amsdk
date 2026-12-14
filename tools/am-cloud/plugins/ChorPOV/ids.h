@@ -20,3 +20,4 @@
 #define L_GAIN 703
 #define L_REPLACE 704
 #define L_AMBIENT 705
+#define OUTPUTROOT 706

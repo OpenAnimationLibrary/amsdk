@@ -67,7 +67,7 @@ jobs:
           assert mid[3][0] < 5 and mid[4][0] > 150
           assert 0 < mid[5][0] < mid[0][0]
           assert 0 < mid[6][0] == mid[6][1] == mid[6][2]
-          files = sorted(Path('.').glob('frame*.png'))
+          files = sorted(Path('.').glob('2026-12-14_08-01-05_*.png'))
           assert len(files) == 3, files
           centers = []
           for path in files:

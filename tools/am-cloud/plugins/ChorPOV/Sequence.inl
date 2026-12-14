@@ -16,7 +16,7 @@ void finishJob(Job& j){
         for(int i=0;i<count;++i)
             o<<i+1<<','<<j.frames[i]<<','<<batch::scene(i+1,count)<<'\n';
     });
-    publish(j.dir/L"frame.ini",[&](std::ostream& o){batch::ini(o,j.settings,count);});
+    publish(j.dir/L"frame.ini",[&](std::ostream& o){batch::ini(o,j.settings,count,j.dir.filename().string());});
 }
 INT_PTR CALLBACK progress(HWND h,UINT msg,WPARAM w,LPARAM l){
     if(msg==WM_INITDIALOG){

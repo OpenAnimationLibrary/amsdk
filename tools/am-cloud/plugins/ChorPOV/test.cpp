@@ -1,5 +1,6 @@
 #include "Lighting.h"
 #include "Plan.h"
+#include "Output.h"
 #include <fstream>
 #include <sstream>
 #include <cassert>
@@ -38,6 +39,18 @@ int main(int argc,char**){
     batch::ini(multi,s,12);
     assert(multi.str().find("Output_Alpha=On\nInitial_Frame=1\nFinal_Frame=12")!=std::string::npos);
     assert(batch::scene(1,1)=="frame.pov" && batch::scene(12,12)=="shot12.inc");
+    std::tm date{};
+    date.tm_year=126;date.tm_mon=11;date.tm_mday=14;
+    date.tm_hour=8;date.tm_min=1;date.tm_sec=5;
+    auto tag=output::stamp(date);
+    assert(tag=="2026-12-14_08-01-05");
+    std::ostringstream still; batch::ini(still,s,1,tag);
+    assert(still.str().find("Output_File_Name=2026-12-14_08-01-05.png")!=std::string::npos);
+    if(argc>1){
+        auto root=std::filesystem::absolute("test-output");
+        assert(output::allocate(root,tag).filename()==tag);
+        assert(output::allocate(root,tag).filename()==tag+"_2");
+    }
     Model m;
     if(argc>1){
         for(int k=0;k<7;k++){
@@ -56,7 +69,7 @@ int main(int argc,char**){
         }
         s.width=160; s.height=90; s.display=false;
         std::ofstream job("frame.ini"),driver("frame.pov");
-        batch::ini(job,s,3);
+        batch::ini(job,s,3,tag);
         batch::driver(driver);
         for(int i=1;i<=3;++i){
             std::ofstream shot(batch::scene(i,3));

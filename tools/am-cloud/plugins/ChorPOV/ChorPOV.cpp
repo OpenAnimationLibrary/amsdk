@@ -2,6 +2,7 @@
 #include "Lighting.h"
 #include "Plan.h"
 #include "Renderer.h"
+#include "Output.h"
 #include "ids.h"
 #include <filesystem>
 #include <fstream>
@@ -17,18 +18,17 @@ namespace fs=std::filesystem;
 namespace {
 bool busy=false;
 struct Guard { Guard(){busy=true;} ~Guard(){busy=false;} };
-fs::path choose(HWND owner,bool renderer){
+fs::path chooseEngine(HWND owner){
     wchar_t name[MAX_PATH]={};
     OPENFILENAMEW d{};
     d.lStructSize=sizeof(d);
     d.hwndOwner=owner;
     d.lpstrFile=name;
     d.nMaxFile=MAX_PATH;
-    d.lpstrFilter=renderer?L"POV-Ray for Windows\0pvengine*.exe\0\0":L"New render folder\0*.*\0\0";
-    d.lpstrTitle=renderer?L"Select POV-Ray for Windows (pvengine64.exe)":L"Enter a NEW folder name for the render";
-    d.Flags=OFN_EXPLORER|OFN_NOCHANGEDIR|OFN_PATHMUSTEXIST|OFN_HIDEREADONLY;
-    if(renderer) d.Flags|=OFN_FILEMUSTEXIST;
-    if(renderer?GetOpenFileNameW(&d):GetSaveFileNameW(&d)) return fs::path(name);
+    d.lpstrFilter=L"POV-Ray for Windows\0pvengine*.exe\0\0";
+    d.lpstrTitle=L"Select POV-Ray for Windows (pvengine64.exe)";
+    d.Flags=OFN_EXPLORER|OFN_NOCHANGEDIR|OFN_PATHMUSTEXIST|OFN_HIDEREADONLY|OFN_FILEMUSTEXIST;
+    if(GetOpenFileNameW(&d)) return fs::path(name);
     if(CommDlgExtendedError()) throw std::runtime_error("Cannot open file selector.");
     return {};
 }

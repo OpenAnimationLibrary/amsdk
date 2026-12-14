@@ -13,8 +13,9 @@ struct Job {
     std::exception_ptr failure;
 };
 batch::Settings saved;
+fs::path outputRoot=LR"(F:\povrayrenders)";
 void pickEngine(HWND h,Job& j){
-    auto exe=choose(h,true);
+    auto exe=chooseEngine(h);
     if(exe.empty()) return;
     if(!renderer::valid(exe)) throw std::runtime_error("Choose the installed POV-Ray pvengine executable.");
     j.exe=exe;
@@ -66,6 +67,8 @@ void initSettings(HWND h,Job& j){
     CheckDlgButton(h,L_REPLACE,s.overrideAmbient);
     SetDlgItemInt(h,L_AMBIENT,s.ambient,FALSE);
     EnableWindow(GetDlgItem(h,L_AMBIENT),s.overrideAmbient);
+    SendDlgItemMessageW(h,OUTPUTROOT,EM_SETLIMITTEXT,215,0);
+    SetDlgItemTextW(h,OUTPUTROOT,outputRoot.c_str());
     if(j.exportOnly){
         SetDlgItemTextW(h,IDOK,L"Export...");
         EnableWindow(GetDlgItem(h,PICKEXE),FALSE);
@@ -105,9 +108,13 @@ void acceptSettings(HWND h,Job& j){
             L"Each scene stores a full mesh. Check available disk space before continuing.";
         if(MessageBoxW(h,info.c_str(),L"ChorPOV sequence",MB_OKCANCEL|MB_ICONINFORMATION)!=IDOK) return;
     }
-    j.dir=choose(h,false);
-    if(j.dir.empty()) return;
-    if(!fs::create_directory(j.dir)) throw std::runtime_error("Enter a new folder name.");
+    wchar_t folder[216]{};
+    GetDlgItemTextW(h,OUTPUTROOT,folder,216);
+    auto now=std::time(nullptr);
+    std::tm local{};
+    if(localtime_s(&local,&now)) throw std::runtime_error("Cannot read the local time.");
+    j.dir=output::allocate(folder,output::stamp(local));
+    outputRoot=folder;
     saved=s;
     EndDialog(h,IDOK);
 }
