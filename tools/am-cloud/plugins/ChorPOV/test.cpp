@@ -1,4 +1,4 @@
-#include "Scene.h"
+#include "Lighting.h"
 #include "Plan.h"
 #include <fstream>
 #include <sstream>
@@ -40,6 +40,20 @@ int main(int argc,char**){
     assert(batch::scene(1,1)=="frame.pov" && batch::scene(12,12)=="shot12.inc");
     Model m;
     if(argc>1){
+        for(int k=0;k<7;k++){
+            std::ofstream o("light"+std::to_string(k)+".pov");
+            pov::camera(o,{0,0,-5},{1,0,0},{0,1,0},{0,0,1},35,{0,0,0});
+            pov::Lamp l{{0,0,-4},{0,0,1},{1,.1,.05},1};
+            if(k==1) l.type=1;
+            if(k==2){l.type=2;l.halfAngle=12;}
+            if(k==3 || k==4){
+                l.position.x=2;
+                l.shadows=k==3;
+                o<<"sphere { <1,0,-2>,.3 pigment { rgb 0 } }\n";
+            }
+            if(k!=6) pov::light(o,l,k==5?.25:1.);
+            o<<"plane { -z,0 pigment { rgb 1 } finish { diffuse .8 ambient "<<(k==6?.35:0)<<" } }\n";
+        }
         s.width=160; s.height=90; s.display=false;
         std::ofstream job("frame.ini"),driver("frame.pov");
         batch::ini(job,s,3);

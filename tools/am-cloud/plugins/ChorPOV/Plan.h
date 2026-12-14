@@ -9,6 +9,8 @@
 #include <vector>
 namespace batch {
 struct Settings {
+    int lighting=0,shadows=0,gain=100,ambient=10;
+    bool overrideAmbient=false;
     int width=1280,height=720,quality=9,detail=2;
     bool aa=true,display=true,alpha=false;
 };

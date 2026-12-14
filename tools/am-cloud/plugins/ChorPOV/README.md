@@ -1,4 +1,4 @@
-# ChorPOV 0.3 • A:M 19.5 x64
+# ChorPOV 0.4 • A:M 19.5 x64
 
 Close A:M and replace ChorPOV_64.hxt in the HXT folder. Keep any backup outside that folder. Restart and right-click a Choreography. Choose Wizards → Render with POV-Ray or Export → POV-Ray Scene. Export works without POV-Ray. Render uses the installed Windows pvengine64.exe. Browse once to set the default renderer for your Windows account. Selection saves immediately, even if you cancel the render. Browse again to replace it. If the file moves, select it again. Image settings remain session-only.
 
@@ -13,6 +13,10 @@ Enter a NEW folder name in the Save dialog. Each frame stores a complete mesh. T
 
 frame.ini is the render job. A single scene uses frame.pov and frame.png. For sequences frame.pov selects shot1.inc, shot2.inc and so on. PNG numbering starts at 1 regardless of A:M time. frames.csv maps sequence numbers to original A:M frames. Render the INI from its output folder so relative paths resolve. The plugin launches the renderer asynchronously.
 
-The first active perspective camera is used. Lights are approximated as point sources. Basic diffuse color, specularity and transparency are included. Decals, procedural shaders and particles are unsupported. A frame with no active camera or no visible polygons stops export. Preview build, verify timing and materials on a saved test scene.
+The first active perspective camera is used. Lighting defaults to A:M scene lights. Each frame reads active lights, color, intensity, world position and camera global ambiance. No automatic fill is added in this mode. Bulb, sun and spot use point, parallel and spotlight sources. Direction uses local +Z. The cone uses half the factored ConeAngle with a fixed 80% inner cone, or 60 degrees full width if unavailable. Inspect the comments in the exported POV or INC file for type codes (0 bulb, 1 sun, 2 spot) and fallback notices. Unknown types use point lighting.
+
+Choose Legacy point lights for the previous behavior including automatic fill when no lights are active. Camera light only ignores scene lamps. Intensity scales direct light from 0 to 1000%. Set ambient overrides the ambient finish from 0 to 100%. Scene shadows honors Cast Shadows in scene mode. Use Force shadows on/off to override. Select quality 9 for lighting comparisons.
+
+The SDK property mapping and aim need verification in A:M. No distance attenuation matching, shadow map softness, per-object light linking or volumetrics. Disabling both diffuse and specular removes the light. Enabling only one approximates both. Basic diffuse color, specularity and transparency are included. Decals, procedural shaders and particles are unsupported. A frame with no active camera or no visible polygons stops export. Preview build, verify timing and materials on a saved test scene.
 
 Build with VS 2022 v143 x64 MFC and build.cmd "F:\SDK\V19_5" from a Developer Command Prompt. Compile test.cpp separately with C++20 for portable tests.

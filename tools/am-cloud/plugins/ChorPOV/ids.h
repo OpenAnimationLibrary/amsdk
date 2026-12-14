@@ -15,3 +15,8 @@
 #define ENGINE 613
 #define PICKEXE 614
 #define STATUSBOX 615
+#define L_MODE 701
+#define L_SHADOWS 702
+#define L_GAIN 703
+#define L_REPLACE 704
+#define L_AMBIENT 705

@@ -58,6 +58,14 @@ void initSettings(HWND h,Job& j){
     CheckDlgButton(h,AAFLAG,s.aa);
     CheckDlgButton(h,SHOWFLAG,s.display);
     CheckDlgButton(h,ALPHAFLAG,s.alpha);
+    for(auto label:{L"A:M scene lights",L"Legacy point lights",L"Camera light only"}) add(L_MODE,label);
+    for(auto label:{L"Scene shadows",L"Force shadows on",L"Force shadows off"}) add(L_SHADOWS,label);
+    select(L_MODE,s.lighting);
+    select(L_SHADOWS,s.shadows);
+    SetDlgItemInt(h,L_GAIN,s.gain,FALSE);
+    CheckDlgButton(h,L_REPLACE,s.overrideAmbient);
+    SetDlgItemInt(h,L_AMBIENT,s.ambient,FALSE);
+    EnableWindow(GetDlgItem(h,L_AMBIENT),s.overrideAmbient);
     if(j.exportOnly){
         SetDlgItemTextW(h,IDOK,L"Export...");
         EnableWindow(GetDlgItem(h,PICKEXE),FALSE);
@@ -71,6 +79,11 @@ void acceptSettings(HWND h,Job& j){
         return std::string(str);
     };
     auto& s=j.settings;
+    s.lighting=int(SendDlgItemMessageW(h,L_MODE,CB_GETCURSEL,0,0));
+    s.shadows=int(SendDlgItemMessageW(h,L_SHADOWS,CB_GETCURSEL,0,0));
+    s.gain=batch::number(read(L_GAIN),0,1000);
+    s.overrideAmbient=IsDlgButtonChecked(h,L_REPLACE)==BST_CHECKED;
+    if(s.overrideAmbient) s.ambient=batch::number(read(L_AMBIENT),0,100);
     s.width=batch::number(read(WBOX),1,16384);
     s.height=batch::number(read(HBOX),1,16384);
     s.quality=batch::number(read(QUALITYBOX),0,11);
@@ -111,6 +124,7 @@ INT_PTR CALLBACK options(HWND h,UINT msg,WPARAM w,LPARAM l){
         int id=LOWORD(w);
         if(id==IDCANCEL) EndDialog(h,IDCANCEL);
         else if(id==IDOK) acceptSettings(h,j);
+        else if(id==L_REPLACE) EnableWindow(GetDlgItem(h,L_AMBIENT),IsDlgButtonChecked(h,L_REPLACE)==BST_CHECKED);
         else if(id==PICKEXE){
             pickEngine(h,j);
         }else if(id==SCOPE && HIWORD(w)==CBN_SELCHANGE) enableScope(h);

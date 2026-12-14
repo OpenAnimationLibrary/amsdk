@@ -1,5 +1,5 @@
 #include "StdAfx.h"
-#include "Scene.h"
+#include "Lighting.h"
 #include "Plan.h"
 #include "Renderer.h"
 #include "ids.h"
@@ -33,6 +33,7 @@ fs::path choose(HWND owner,bool renderer){
     return {};
 }
 #include "Dialog.inl"
+#include "Lights.inl"
 void writeFrame(HChor* chor,std::ostream& out,const batch::Settings& settings,bool header){
     auto t=chor->GetTime();
     chor->CreateFrame(t);
@@ -44,16 +45,7 @@ void writeFrame(HChor* chor,std::ostream& out,const batch::Settings& settings,bo
     pov::camera(out,eye,pov::vec(mat.GetXAxis()),pov::vec(mat.GetYAxis()),
                 pov::vec(mat.GetZAxis()),cam->GetFocalLength()->GetValue(t),
                 pov::vec(cam->GetBackGroundColor()->GetValue(t)),settings.alpha,header);
-    int lights=0;
-    for(auto node=chor->GetHeadLightList();node;node=node->GetNextLightListNode()){
-        auto lamp=node->GetLight();
-        if(!lamp || !lamp->GetActive()->GetValue(t)) continue;
-        out<<"light_source { "<<pov::vec(lamp->GetGlobalMatrix().GetTranslate())
-           <<" color rgb "<<pov::vec(lamp->GetColor()->GetValue(t))
-           <<" * "<<pov::checked(lamp->GetIntensity()->GetValue(t))<<" }\n";
-        ++lights;
-    }
-    if(!lights) out<<"light_source { "<<eye<<" color rgb 1 }\n";
+    double ambient=lightsForFrame(out,chor,cam,t,eye,settings);
     constexpr SubType levels[]={ST_1,ST_4,ST_16,ST_64,ST_256};
     IEPolyModelParms params(levels[settings.detail]);
     params.m_ignorevisibility=false;
@@ -62,7 +54,7 @@ void writeFrame(HChor* chor,std::ostream& out,const batch::Settings& settings,bo
     std::unique_ptr<IEPolyModel,decltype(&DeleteIEModel)> model(
         chor->BuildExportModel(&params,t,""),&DeleteIEModel);
     if(!model) throw std::runtime_error("A:M failed to tessellate this frame.");
-    pov::mesh(out,*model);
+    pov::mesh(out,*model,ambient);
 }
 void launch(const fs::path& exe,const fs::path& dir){
     std::wstring line=L"\""+exe.wstring()+L"\" /RENDER \""+(dir/L"frame.ini").wstring()+L"\"";
