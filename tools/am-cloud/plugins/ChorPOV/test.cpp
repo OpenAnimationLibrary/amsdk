@@ -11,13 +11,15 @@ struct Face {
 };
 struct Material {
     struct {float m_red=1,m_green=0,m_blue=0;} m_diffusecolor;
-    double m_transparency=0,m_specularintensity=.25;
+    struct RGB {double m_red=1,m_green=1,m_blue=1;} m_specularcolor,m_ambiancecolor;
+    double m_transparency=0,m_specularintensity=.25,m_specularsize=.1,m_roughness=0;
+    double m_reflectivity=0,m_translucency=0,m_ambiance=0;
 };
 struct Model {
     Face face;
     Face* m_polyarray[1]={&face};
     pov::V m_vertexlist[4]={{-1,-1,0},{1,-1,0},{1,1,0},{-1,1,0}},m_normallist[1]={{0,0,-1}};
-    struct {int GetSize(){return 1;} Material operator[](int){return {};}} m_attrlist;
+    struct {Material a;int GetSize(){return 1;} Material operator[](int){return a;}} m_attrlist;
     int GetNumVerts(){return 4;}
     int GetNumNormals(){return 1;}
     int GetNumFaces(){return 1;}
@@ -52,6 +54,30 @@ int main(int argc,char**){
         assert(output::allocate(root,tag).filename()==tag+"_2");
     }
     Model m;
+    if(argc>1){
+        for(int k=0;k<8;k++){
+            Model sample;
+            auto& a=sample.m_attrlist.a;
+            a.m_specularintensity=0;
+            pov::Maps maps;
+            std::ofstream o("mat"+std::to_string(k)+".pov");
+            pov::camera(o,{0,0,-5},{1,0,0},{0,1,0},{0,0,1},35,{0,0,1});
+            if(k!=5) o<<"light_source { <0,0,-5> color rgb 1 }\n";
+            if(k==0 || k==7){
+                maps.slots.push_back({0,"ramp.bmp"});
+                maps.faces.resize(1);
+                auto& f=maps.faces[0];
+                f.slot=0;
+                f.corners[0]={0,0};f.corners[1]={1,0};f.corners[2]={1,1};f.corners[3]={0,1};
+            }
+            if(k==2 || k==7) a.m_transparency=.5;
+            if(k==3) a.m_specularintensity=.9;
+            if(k==4) a.m_reflectivity=.85;
+            if(k==5) a.m_ambiance=.5;
+            if(k==6) a.m_translucency=.3;
+            pov::mesh(o,sample,0.,false,maps);
+        }
+    }
     if(argc>1){
         for(int k=0;k<7;k++){
             std::ofstream o("light"+std::to_string(k)+".pov");

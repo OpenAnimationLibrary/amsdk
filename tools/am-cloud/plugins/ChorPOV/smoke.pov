@@ -13,7 +13,7 @@ normal_vectors { 1,
 <0,0,-1> }
 texture_list { 2,
 texture { pigment { color rgb <0.65,0.65,0.65> } finish { ambient 0.1 } },
-texture { pigment { color rgb <1,0,0> transmit 0 } finish { ambient 0.1 diffuse 0.8 specular 0.25 } } }
+texture { pigment { color rgb <1,0,0> transmit 0 } finish { ambient 0.1 diffuse 0.8 specular 0.25 roughness 0.019 } } }
 face_indices { 2,
 <0,1,2>, 1,
 <0,2,3>, 1 }

@@ -21,3 +21,4 @@
 #define L_REPLACE 704
 #define L_AMBIENT 705
 #define OUTPUTROOT 706
+#define MATERIALMODE 707

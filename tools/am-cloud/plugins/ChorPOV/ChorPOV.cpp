@@ -7,6 +7,7 @@
 #include <filesystem>
 #include <fstream>
 #include <memory>
+#include <map>
 #include "IEModel.h"
 #include "Matrix34.h"
 #include "SDK/HChor.h"
@@ -34,7 +35,8 @@ fs::path chooseEngine(HWND owner){
 }
 #include "Dialog.inl"
 #include "Lights.inl"
-void writeFrame(HChor* chor,std::ostream& out,const batch::Settings& settings,bool header){
+#include "ModelMaps.inl"
+void writeFrame(HChor* chor,std::ostream& out,const batch::Settings& settings,bool header,const fs::path& folder){
     auto t=chor->GetTime();
     chor->CreateFrame(t);
     auto cam=chor->GetChildCamera();
@@ -51,10 +53,24 @@ void writeFrame(HChor* chor,std::ostream& out,const batch::Settings& settings,bo
     params.m_ignorevisibility=false;
     params.m_isbuildattrarray=true;
     params.m_isdisplaypercentbar=false;
+    std::string mapPath;
+    if(settings.materials>=2){
+        fs::create_directory(folder);
+        mapPath=(folder/"bake.bmp").string();
+        if(mapPath.size()>=IEMap::FILENAMESIZE || fs::path(mapPath)!=folder/"bake.bmp")
+            throw std::runtime_error("Choose a shorter ANSI-compatible path or Surface only.");
+        params.m_isbuildmodelmap=true;
+        params.m_isbuildmaparray=true;
+        params.m_minmodelmapsize=ML_64;
+        params.m_maxmodelmapsize=settings.materials==2?ML_1024:settings.materials==3?ML_2048:ML_4096;
+        params.m_minmodelmapsizeint=64;
+        params.m_maxmodelmapsizeint=1024<<(settings.materials-2);
+    }
     std::unique_ptr<IEPolyModel,decltype(&DeleteIEModel)> model(
-        chor->BuildExportModel(&params,t,""),&DeleteIEModel);
+        chor->BuildExportModel(&params,t,mapPath.c_str()),&DeleteIEModel);
     if(!model) throw std::runtime_error("A:M failed to tessellate this frame.");
-    pov::mesh(out,*model,ambient);
+    auto maps=mapPath.empty()?pov::Maps{}:collectMaps(*model,folder,out);
+    pov::mesh(out,*model,ambient,settings.materials==0,maps);
 }
 void launch(const fs::path& exe,const fs::path& dir){
     std::wstring line=L"\""+exe.wstring()+L"\" /RENDER \""+(dir/L"frame.ini").wstring()+L"\"";

@@ -43,7 +43,7 @@ INT_PTR CALLBACK progress(HWND h,UINT msg,WPARAM w,LPARAM l){
         UpdateWindow(GetDlgItem(h,STATUSBOX));
         if(j.mode) j.chor->SetTime(Time(double(frame),j.fps));
         publish(j.dir/batch::scene(j.done+1,count),[&](std::ostream& o){
-            writeFrame(j.chor,o,j.settings,count==1);
+            writeFrame(j.chor,o,j.settings,count==1,j.dir/("maps_"+std::to_string(j.done+1)));
         });
         ++j.done;
         j.working=false;

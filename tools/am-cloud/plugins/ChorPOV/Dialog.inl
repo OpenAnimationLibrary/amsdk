@@ -56,6 +56,8 @@ void initSettings(HWND h,Job& j){
     SetDlgItemInt(h,QUALITYBOX,s.quality,FALSE);
     for(auto name:{L"1   Draft",L"4   Low",L"16   Standard",L"64   Fine",L"256   Very fine"}) add(DETAILBOX,name);
     select(DETAILBOX,s.detail);
+    for(auto v:{L"Materials: legacy",L"Surface only",L"Bake color: 1024",L"Bake color: 2048",L"Bake color: 4096"}) add(MATERIALMODE,v);
+    select(MATERIALMODE,s.materials);
     CheckDlgButton(h,AAFLAG,s.aa);
     CheckDlgButton(h,SHOWFLAG,s.display);
     CheckDlgButton(h,ALPHAFLAG,s.alpha);
@@ -82,6 +84,7 @@ void acceptSettings(HWND h,Job& j){
         return std::string(str);
     };
     auto& s=j.settings;
+    s.materials=int(SendDlgItemMessageW(h,MATERIALMODE,CB_GETCURSEL,0,0));
     s.lighting=int(SendDlgItemMessageW(h,L_MODE,CB_GETCURSEL,0,0));
     s.shadows=int(SendDlgItemMessageW(h,L_SHADOWS,CB_GETCURSEL,0,0));
     s.gain=batch::number(read(L_GAIN),0,1000);
